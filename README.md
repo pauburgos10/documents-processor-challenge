@@ -80,8 +80,11 @@ Server runs on `http://localhost:3000`
 | GET | `/process/logs/:id` | Activity logs (optional `?limit=`) |
 | GET | `/process/results/:id` | Get analysis results |
 | GET | `/health` | Health check |
+| GET | `/openapi.json` | OpenAPI 3.0 document |
 
-See [API_DOCS.md](API_DOCS.md) for detailed documentation.
+See [API_DOCS.md](API_DOCS.md) for detailed documentation. Machine-readable spec: **`GET /openapi.json`** ([docs/openapi.json](docs/openapi.json)).
+
+Take-home **AI transparency**: [AI_USAGE.md](AI_USAGE.md) (complete the prompt log before submit).
 
 Import the Postman collection from `postman/Document-Processor-API.postman_collection.json` (set `baseUrl` and copy `process_id` from start/list responses).
 
@@ -171,6 +174,7 @@ npm run test:watch
 ```
 documents-processor-challenge/
 ├── src/                    # Source code
+├── docs/                   # openapi.json (served at GET /openapi.json)
 ├── postman/                # Postman collection
 ├── public/                 # Web UI assets (HTML, CSS, JS)
 ├── data/                   # Test data & database
@@ -236,3 +240,7 @@ curl -X POST http://localhost:3000/process/start \
 ## License
 
 ISC
+
+---
+
+_AI tool usage declared in [AI_USAGE.md](AI_USAGE.md)_
