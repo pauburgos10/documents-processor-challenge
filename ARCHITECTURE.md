@@ -16,6 +16,7 @@ A REST API-based document processing system that allows loading, processing, and
 └─────────────────────────────────────────────────────────────┘
                               │
 ┌─────────────────────────────────────────────────────────────┐
+│  WebSocket (ws) ─ processEvents bus ◄── ProcessManager      │
 │                      Service Layer                           │
 │  ┌─────────────────┐  ┌─────────────────────────────────┐  │
 │  │ ProcessManager   │  │ DocumentProcessor              │  │

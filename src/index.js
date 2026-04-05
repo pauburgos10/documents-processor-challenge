@@ -1,14 +1,20 @@
+const http = require('http');
 const config = require('./config');
 const app = require('./app');
+const { attachWebSocketServer } = require('./realtime/socket');
 
 const PORT = config.port;
 
-app.listen(PORT, () => {
+const server = http.createServer(app);
+attachWebSocketServer(server);
+
+server.listen(PORT, () => {
   console.log(`
 ╔═══════════════════════════════════════════════════════════╗
 ║         Document Processing System - API Server            ║
 ╠═══════════════════════════════════════════════════════════╣
 ║  Server running on http://localhost:${PORT}                   ║
+║  WebSocket: ws://localhost:${PORT} (same origin as UI)        ║
 ║                                                           ║
 ║  Endpoints:                                               ║
 ║  POST /process/start         - Create and start process   ║

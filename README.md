@@ -6,7 +6,8 @@ A REST API-based document processing system that allows loading, processing, and
 
 - **Async Document Processing** - Real asynchronous processing with batch support
 - **Process Control API** - Start, stop, pause, resume processes
-- **Web UI Dashboard** - Visual monitoring with real-time updates
+- **Web UI Dashboard** - Live updates via WebSocket (`subscribe_all`), with HTTP polling fallback if the socket drops
+- **Postman collection** - [postman/Document-Processor-API.postman_collection.json](postman/Document-Processor-API.postman_collection.json) for manual API runs
 - **State Management** - Full state machine with 6 states
 - **Text Analysis** - Word count, lines, characters, frequent words, summary
 - **Persistence** - SQLite database for state and results
@@ -30,6 +31,9 @@ src/
 ├── middleware/
 │   ├── errorHandler.js   # Error handling
 │   └── validator.js      # Input validation
+├── realtime/
+│   ├── processEvents.js  # In-process event bus for WS broadcasts
+│   └── socket.js         # WebSocket server (attached in index.js)
 └── utils/
     ├── logger.js         # Logging utility
     └── statistics.js    # Text analysis helpers
@@ -78,6 +82,8 @@ Server runs on `http://localhost:3000`
 | GET | `/health` | Health check |
 
 See [API_DOCS.md](API_DOCS.md) for detailed documentation.
+
+Import the Postman collection from `postman/Document-Processor-API.postman_collection.json` (set `baseUrl` and copy `process_id` from start/list responses).
 
 ## Example
 
@@ -165,6 +171,7 @@ npm run test:watch
 ```
 documents-processor-challenge/
 ├── src/                    # Source code
+├── postman/                # Postman collection
 ├── public/                 # Web UI assets (HTML, CSS, JS)
 ├── data/                   # Test data & database
 ├── logs/                   # Application logs
@@ -179,7 +186,7 @@ documents-processor-challenge/
 
 ## Web UI
 
-A web-based dashboard is available at `http://localhost:3000` for visual monitoring:
+A web-based dashboard is available at `http://localhost:3000`. It opens a WebSocket to the same host for push updates (with polling fallback if disconnected):
 
 - Create and start new processing jobs
 - Monitor process status in real-time

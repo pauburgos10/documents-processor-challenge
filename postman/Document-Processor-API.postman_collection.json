@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "Document Processor API",
+    "description": "REST API for the document processing challenge. Set `process_id` from the start response or list.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "process_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Start process (create + run)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"folder_path\": \"./data\",\n  \"batch_size\": 5\n}"
+        },
+        "url": "{{baseUrl}}/process/start"
+      }
+    },
+    {
+      "name": "Start pending process",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/process/start/{{process_id}}"
+      }
+    },
+    {
+      "name": "Stop process",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/process/stop/{{process_id}}"
+      }
+    },
+    {
+      "name": "Pause process",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/process/pause/{{process_id}}"
+      }
+    },
+    {
+      "name": "Resume process",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{baseUrl}}/process/resume/{{process_id}}"
+      }
+    },
+    {
+      "name": "Get status",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/process/status/{{process_id}}"
+      }
+    },
+    {
+      "name": "List processes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/process/list"
+      }
+    },
+    {
+      "name": "Get activity logs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/process/logs/{{process_id}}?limit=50"
+      }
+    },
+    {
+      "name": "Get results",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/process/results/{{process_id}}"
+      }
+    }
+  ]
+}

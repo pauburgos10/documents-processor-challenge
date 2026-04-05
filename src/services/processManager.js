@@ -3,6 +3,11 @@ const database = require('./database');
 const fileService = require('./fileService');
 const documentProcessor = require('./documentProcessor');
 const logger = require('../utils/logger');
+const processEvents = require('../realtime/processEvents');
+
+function notifyProcessUpdate(processId) {
+  processEvents.emit('process:update', processId);
+}
 
 class ProcessManager {
   constructor() {
@@ -31,6 +36,7 @@ class ProcessManager {
       total_files: files.length 
     });
 
+    notifyProcessUpdate(process.id);
     return process;
   }
 
@@ -66,6 +72,7 @@ class ProcessManager {
 
     this.activeProcesses.set(processId, process);
     await logger.info(processId, 'Process started', { total_files: process.total_files });
+    notifyProcessUpdate(processId);
 
     this.executeProcess(process);
 
@@ -116,6 +123,7 @@ class ProcessManager {
           processed_files: processedCount,
           percentage
         });
+        notifyProcessUpdate(process.id);
 
         await logger.info(process.id, `Batch processed: ${processedCount}/${process.total_files}`, {
           files_in_batch: batch.map(f => f.name),
@@ -155,6 +163,7 @@ class ProcessManager {
           files_processed: finalResult.filesProcessed.length
         });
 
+        notifyProcessUpdate(process.id);
         this.activeProcesses.delete(process.id);
       }
     } catch (error) {
@@ -174,6 +183,7 @@ class ProcessManager {
         error_message: message
       });
 
+      notifyProcessUpdate(process.id);
       this.activeProcesses.delete(process.id);
     }
   }
@@ -199,6 +209,7 @@ class ProcessManager {
     process.status = ProcessStatus.PAUSED;
     database.updateProcess(processId, { status: ProcessStatus.PAUSED });
     await logger.info(processId, 'Process paused');
+    notifyProcessUpdate(processId);
 
     return process;
   }
@@ -212,6 +223,7 @@ class ProcessManager {
       process.status = ProcessStatus.RUNNING;
       database.updateProcess(processId, { status: ProcessStatus.RUNNING });
       await logger.info(processId, 'Process resumed');
+      notifyProcessUpdate(processId);
       return process;
     }
 
@@ -254,6 +266,7 @@ class ProcessManager {
 
     database.updateProcess(processId, { status: ProcessStatus.STOPPED });
     await logger.info(processId, 'Process stopped');
+    notifyProcessUpdate(processId);
 
     return Process.fromDatabase({ ...row, status: ProcessStatus.STOPPED });
   }

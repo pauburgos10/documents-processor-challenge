@@ -6,6 +6,40 @@ Base URL: `http://localhost:3000`
 
 ---
 
+## Real-time updates (WebSocket)
+
+Connect to **`ws://localhost:3000`** (or `wss://` when the app is served over HTTPS). The socket uses the **same port** as the HTTP API.
+
+After connecting, send JSON commands:
+
+| Message | Description |
+|---------|-------------|
+| `{"action":"subscribe_all"}` | Receive `process_update` for every process change |
+| `{"action":"subscribe","process_id":"<uuid>"}` | Receive updates only for that process |
+| `{"action":"unsubscribe","process_id":"<uuid>"}` | Stop filtering for that id (still receive if `subscribe_all` is set) |
+
+**Server → client** payload example:
+
+```json
+{
+  "type": "process_update",
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "data": {
+    "process_id": "550e8400-e29b-41d4-a716-446655440000",
+    "status": "RUNNING",
+    "progress": { "total_files": 10, "processed_files": 3, "percentage": 30 },
+    "started_at": "2024-01-15T10:30:00.000Z",
+    "completed_at": null,
+    "estimated_completion": "2024-01-15T10:35:00.000Z",
+    "results": null
+  }
+}
+```
+
+On connect, the server sends a short `connected` message with usage hints.
+
+---
+
 ## Endpoints
 
 ### Health Check

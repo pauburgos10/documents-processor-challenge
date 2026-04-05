@@ -2,6 +2,12 @@ const API_BASE = window.location.origin;
 let selectedProcessId = null;
 let pollingInterval = null;
 
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   init();
 });
@@ -10,7 +16,8 @@ function init() {
   setupEventListeners();
   checkServerStatus();
   loadProcesses();
-  startPolling();
+  startPollingFallback();
+  connectWebSocket();
 }
 
 function setupEventListeners() {
@@ -18,13 +25,53 @@ function setupEventListeners() {
   document.getElementById('refreshBtn').addEventListener('click', loadProcesses);
 }
 
-function startPolling() {
+function startPollingFallback() {
+  if (pollingInterval) {
+    clearInterval(pollingInterval);
+  }
   pollingInterval = setInterval(() => {
+    checkServerStatus();
     loadProcesses();
     if (selectedProcessId) {
       loadProcessDetails(selectedProcessId);
     }
   }, 2000);
+}
+
+function connectWebSocket() {
+  const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  const socket = new WebSocket(`${proto}//${window.location.host}`);
+
+  socket.addEventListener('open', () => {
+    socket.send(JSON.stringify({ action: 'subscribe_all' }));
+    if (pollingInterval) {
+      clearInterval(pollingInterval);
+    }
+    pollingInterval = setInterval(() => checkServerStatus(), 15000);
+    loadProcesses();
+  });
+
+  socket.addEventListener('message', (event) => {
+    try {
+      const msg = JSON.parse(event.data);
+      if (msg.type === 'process_update' && msg.data) {
+        loadProcesses();
+        if (selectedProcessId === msg.data.process_id) {
+          renderProcessDetails(msg.data);
+          if (msg.data.status === 'COMPLETED') {
+            loadProcessResults(selectedProcessId);
+          }
+        }
+      }
+    } catch (e) {
+      console.error('WebSocket message error', e);
+    }
+  });
+
+  socket.addEventListener('close', () => {
+    startPollingFallback();
+    setTimeout(connectWebSocket, 2500);
+  });
 }
 
 async function checkServerStatus() {
@@ -190,6 +237,14 @@ function renderProcessDetails(process) {
       <span class="detail-label">Completed At</span>
       <span class="detail-value">${process.completed_at ? new Date(process.completed_at).toLocaleString() : 'In progress'}</span>
     </div>
+    ${
+      process.error_message
+        ? `<div class="detail-row">
+      <span class="detail-label">Error</span>
+      <span class="detail-value" style="color: var(--danger, #c0392b);">${escapeHtml(process.error_message)}</span>
+    </div>`
+        : ''
+    }
     <div class="action-buttons">
       ${renderActionButtons(process)}
     </div>
