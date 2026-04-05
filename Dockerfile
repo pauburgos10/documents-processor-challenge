@@ -1,5 +1,7 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache wget
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -8,7 +10,7 @@ RUN npm ci --only=production
 
 COPY src/ ./src/
 COPY data/ ./data/
-COPY config.js ./
+COPY public/ ./public/
 
 RUN mkdir -p logs
 
