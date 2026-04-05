@@ -1,0 +1,356 @@
+# API Documentation
+
+## Document Processing System API
+
+Base URL: `http://localhost:3000`
+
+---
+
+## Endpoints
+
+### Health Check
+
+**GET** `/health`
+
+Check if the server is running.
+
+**Response:**
+```json
+{
+  "status": "healthy",
+  "timestamp": "2024-01-15T10:30:00.000Z"
+}
+```
+
+---
+
+### Create Process
+
+**POST** `/process/start`
+
+Create a new document processing process.
+
+**Request Body:**
+```json
+{
+  "folder_path": "./data",
+  "batch_size": 5
+}
+```
+
+| Field | Type | Required | Default | Description |
+|-------|------|----------|---------|-------------|
+| folder_path | string | Yes | - | Path to folder containing text files |
+| batch_size | number | No | 5 | Number of files to process per batch |
+
+**Response (201 Created):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "PENDING",
+  "progress": {
+    "total_files": 10,
+    "processed_files": 0,
+    "percentage": 0
+  },
+  "started_at": null,
+  "completed_at": null,
+  "estimated_completion": null,
+  "results": null
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Invalid folder path or batch_size
+
+---
+
+### Start Process
+
+**POST** `/process/start/:process_id`
+
+Start a created process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "RUNNING",
+  "progress": {
+    "total_files": 10,
+    "processed_files": 0,
+    "percentage": 0
+  },
+  "started_at": "2024-01-15T10:30:00.000Z",
+  "completed_at": null,
+  "estimated_completion": "2024-01-15T10:35:00.000Z",
+  "results": null
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Process cannot be started in current state
+- `404 Not Found` - Process not found
+
+---
+
+### Stop Process
+
+**POST** `/process/stop/:process_id`
+
+Stop a running or paused process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "STOPPED",
+  "progress": {
+    "total_files": 10,
+    "processed_files": 5,
+    "percentage": 50
+  },
+  ...
+}
+```
+
+**Error Responses:**
+- `404 Not Found` - Process not found
+
+---
+
+### Pause Process
+
+**POST** `/process/pause/:process_id`
+
+Pause a running process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "PAUSED",
+  ...
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Process cannot be paused in current state
+- `404 Not Found` - Process not found
+
+---
+
+### Resume Process
+
+**POST** `/process/resume/:process_id`
+
+Resume a paused process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "RUNNING",
+  ...
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Process cannot be resumed in current state
+- `404 Not Found` - Process not found
+
+---
+
+### Get Process Status
+
+**GET** `/process/status/:process_id`
+
+Get the current status of a process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "RUNNING",
+  "progress": {
+    "total_files": 10,
+    "processed_files": 3,
+    "percentage": 30
+  },
+  "started_at": "2024-01-15T10:30:00.000Z",
+  "completed_at": null,
+  "estimated_completion": "2024-01-15T10:35:00.000Z",
+  "results": null
+}
+```
+
+**Error Responses:**
+- `404 Not Found` - Process not found
+
+---
+
+### List Processes
+
+**GET** `/process/list`
+
+List all processes.
+
+**Response (200 OK):**
+```json
+{
+  "processes": [
+    {
+      "process_id": "550e8400-e29b-41d4-a716-446655440000",
+      "status": "COMPLETED",
+      "progress": {
+        "total_files": 10,
+        "processed_files": 10,
+        "percentage": 100
+      },
+      ...
+    }
+  ],
+  "total": 1
+}
+```
+
+---
+
+### Get Process Results
+
+**GET** `/process/results/:process_id`
+
+Get the analysis results of a completed process.
+
+**Parameters:**
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "total_words": 5513,
+  "total_lines": 114,
+  "total_characters": 41418,
+  "most_frequent_words": [
+    "code",
+    "applications",
+    "data",
+    "tests",
+    "developers"
+  ],
+  "files_processed": [
+    "document_01.txt",
+    "document_02.txt",
+    ...
+  ],
+  "summary": "The Art of Software Architecture: Building Scalable Systems..."
+}
+```
+
+**Error Responses:**
+- `400 Bad Request` - Process not yet completed
+- `404 Not Found` - Process not found
+
+---
+
+## Process States
+
+| State | Description |
+|-------|-------------|
+| `PENDING` | Process created but not started |
+| `RUNNING` | Processing in progress |
+| `PAUSED` | Processing temporarily paused |
+| `COMPLETED` | Processing finished successfully |
+| `FAILED` | Processing terminated with errors |
+| `STOPPED` | Process manually stopped |
+
+---
+
+## State Transitions
+
+```
+PENDING ──► RUNNING ──► COMPLETED
+    │          │
+    ▼          ▼
+  FAILED    PAUSED ──► RUNNING
+    │          │
+    └────► STOPPED ◄──┘
+```
+
+---
+
+## Example Usage
+
+### cURL
+
+```bash
+# Create and start a process
+curl -X POST http://localhost:3000/process/start \
+  -H "Content-Type: application/json" \
+  -d '{"folder_path": "./data", "batch_size": 5}'
+
+# Check status
+curl http://localhost:3000/process/status/{process_id}
+
+# Get results
+curl http://localhost:3000/process/results/{process_id}
+```
+
+### JavaScript (fetch)
+
+```javascript
+// Create process
+const response = await fetch('http://localhost:3000/process/start', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ folder_path: './data', batch_size: 5 })
+});
+const { process_id } = await response.json();
+
+// Check status
+const status = await fetch(`http://localhost:3000/process/status/${process_id}`);
+const data = await status.json();
+```
+
+---
+
+## Error Response Format
+
+All error responses follow this format:
+
+```json
+{
+  "error": {
+    "message": "Error description",
+    "field": "optional_field_name"
+  }
+}
+```
