@@ -39,7 +39,8 @@ A REST API-based document processing system that allows loading, processing, and
 
 ```
 src/
-├── index.js              # Application entry point
+├── index.js              # Server listen bootstrap
+├── app.js                # Express application factory export
 ├── config.js             # Configuration
 ├── api/
 │   └── routes.js         # Express routes

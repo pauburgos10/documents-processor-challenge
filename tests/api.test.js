@@ -1,7 +1,7 @@
 const request = require('supertest');
 const path = require('path');
 const fs = require('fs').promises;
-const app = require('../src/index');
+const app = require('../src/app');
 const processManager = require('../src/services/processManager');
 
 describe('API Integration Tests', () => {

@@ -16,7 +16,8 @@ A REST API-based document processing system that allows loading, processing, and
 
 ```
 src/
-├── index.js              # Application entry point
+├── index.js              # HTTP server bootstrap (listen)
+├── app.js                # Express app (no listen; used by tests)
 ├── config.js             # Configuration
 ├── api/routes.js         # Express routes
 ├── models/
@@ -157,6 +158,7 @@ npm run test:watch
 3. **Async/Await** - Clean handling of asynchronous file operations
 4. **State Machine** - Explicit state transitions prevent invalid operations
 5. **Batch Processing** - Configurable batch size for resource management
+6. **`app.js` vs `index.js`** - The Express instance lives in `app.js` without calling `listen()`, so integration tests can `require('./app')` and use Supertest without binding a port or leaking an HTTP server.
 
 ## Project Structure
 
