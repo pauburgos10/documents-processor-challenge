@@ -23,10 +23,11 @@ class Process {
     this.estimated_completion = null;
     this.created_at = new Date().toISOString();
     this.results = null;
+    this.error_message = null;
   }
 
   toJSON() {
-    return {
+    const body = {
       process_id: this.id,
       status: this.status,
       progress: {
@@ -39,6 +40,10 @@ class Process {
       estimated_completion: this.estimated_completion,
       results: this.results
     };
+    if (this.error_message) {
+      body.error_message = this.error_message;
+    }
+    return body;
   }
 
   static fromDatabase(row) {
@@ -55,6 +60,7 @@ class Process {
     process.completed_at = row.completed_at;
     process.estimated_completion = row.estimated_completion;
     process.created_at = row.created_at;
+    process.error_message = row.error_message || null;
     return process;
   }
 

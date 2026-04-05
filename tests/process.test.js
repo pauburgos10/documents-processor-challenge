@@ -54,7 +54,8 @@ describe('Process Model', () => {
         started_at: '2024-01-15T10:00:00Z',
         completed_at: null,
         estimated_completion: '2024-01-15T10:30:00Z',
-        created_at: '2024-01-15T09:00:00Z'
+        created_at: '2024-01-15T09:00:00Z',
+        error_message: null
       };
       
       const process = Process.fromDatabase(row);

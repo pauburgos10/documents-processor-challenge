@@ -56,6 +56,14 @@ class DatabaseService {
       CREATE INDEX IF NOT EXISTS idx_processes_status ON processes(status);
       CREATE INDEX IF NOT EXISTS idx_logs_process_id ON logs(process_id);
     `);
+    this.migrateProcessesTable();
+  }
+
+  migrateProcessesTable() {
+    const columns = this.db.prepare('PRAGMA table_info(processes)').all();
+    if (!columns.some((c) => c.name === 'error_message')) {
+      this.db.exec('ALTER TABLE processes ADD COLUMN error_message TEXT');
+    }
   }
 
   createProcess(process) {

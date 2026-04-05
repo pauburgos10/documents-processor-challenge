@@ -209,6 +209,8 @@ Get the current status of a process.
 }
 ```
 
+When `status` is `FAILED`, responses may include `error_message` (string) describing the failure.
+
 **Error Responses:**
 - `404 Not Found` - Process not found
 
@@ -276,7 +278,7 @@ Get the analysis results of a completed process.
 ```
 
 **Error Responses:**
-- `400 Bad Request` - Process not yet completed
+- `400 Bad Request` - Process not yet completed, or process ended in `FAILED` (message includes the failure reason when available)
 - `404 Not Found` - Process not found
 
 ---

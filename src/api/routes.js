@@ -147,6 +147,9 @@ router.get('/results/:process_id', validateProcessId, async (req, res, next) => 
     if (error.message.includes('not completed')) {
       return res.status(400).json({ error: { message: error.message } });
     }
+    if (error.message.includes('Process failed')) {
+      return res.status(400).json({ error: { message: error.message } });
+    }
     next(error);
   }
 });

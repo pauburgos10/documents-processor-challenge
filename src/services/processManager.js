@@ -81,75 +81,97 @@ class ProcessManager {
   }
 
   async executeProcess(process) {
-    const files = await fileService.scanFolder(process.folder_path);
-    const batches = fileService.getBatches(files, process.batch_size);
-    
-    let processedCount = 0;
-    const allResults = [];
+    try {
+      const files = await fileService.scanFolder(process.folder_path);
+      const batches = fileService.getBatches(files, process.batch_size);
 
-    for (const batch of batches) {
-      if (!this.activeProcesses.has(process.id)) {
-        await logger.info(process.id, 'Process stopped by user');
-        break;
+      let processedCount = 0;
+      const allResults = [];
+
+      for (const batch of batches) {
+        if (!this.activeProcesses.has(process.id)) {
+          await logger.info(process.id, 'Process stopped by user');
+          break;
+        }
+
+        const currentProcess = this.activeProcesses.get(process.id);
+        if (currentProcess.status === ProcessStatus.PAUSED) {
+          await logger.info(process.id, 'Process paused, waiting...');
+          await this.waitForResume(process.id);
+        }
+
+        if (!this.activeProcesses.has(process.id)) {
+          break;
+        }
+
+        const batchResults = await documentProcessor.processBatch(batch);
+        allResults.push(...batchResults);
+        processedCount += batch.length;
+
+        const percentage = Math.round((processedCount / process.total_files) * 100);
+        process.processed_files = processedCount;
+        process.percentage = percentage;
+
+        database.updateProcess(process.id, {
+          processed_files: processedCount,
+          percentage
+        });
+
+        await logger.info(process.id, `Batch processed: ${processedCount}/${process.total_files}`, {
+          files_in_batch: batch.map(f => f.name),
+          percentage
+        });
       }
 
-      const currentProcess = this.activeProcesses.get(process.id);
-      if (currentProcess.status === ProcessStatus.PAUSED) {
-        await logger.info(process.id, 'Process paused, waiting...');
-        await this.waitForResume(process.id);
+      if (this.activeProcesses.has(process.id)) {
+        const finalResult = documentProcessor.aggregateResults(allResults);
+        process.results = finalResult;
+        process.status = ProcessStatus.COMPLETED;
+        process.completed_at = new Date().toISOString();
+        process.percentage = 100;
+        process.error_message = null;
+
+        database.updateProcess(process.id, {
+          status: process.status,
+          processed_files: process.total_files,
+          percentage: 100,
+          completed_at: process.completed_at,
+          error_message: null
+        });
+
+        database.saveResult({
+          process_id: process.id,
+          total_words: finalResult.totalWords,
+          total_lines: finalResult.totalLines,
+          total_characters: finalResult.totalCharacters,
+          most_frequent_words: finalResult.mostFrequentWords,
+          files_processed: finalResult.filesProcessed,
+          summary: finalResult.summary
+        });
+
+        await logger.info(process.id, 'Process completed', {
+          total_words: finalResult.totalWords,
+          total_lines: finalResult.totalLines,
+          files_processed: finalResult.filesProcessed.length
+        });
+
+        this.activeProcesses.delete(process.id);
       }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await logger.error(process.id, 'Process failed', { error: message });
 
-      if (!this.activeProcesses.has(process.id)) {
-        break;
+      const active = this.activeProcesses.get(process.id);
+      if (active) {
+        active.status = ProcessStatus.FAILED;
+        active.error_message = message;
+        active.completed_at = new Date().toISOString();
       }
-
-      const batchResults = await documentProcessor.processBatch(batch);
-      allResults.push(...batchResults);
-      processedCount += batch.length;
-
-      const percentage = Math.round((processedCount / process.total_files) * 100);
-      process.processed_files = processedCount;
-      process.percentage = percentage;
 
       database.updateProcess(process.id, {
-        processed_files: processedCount,
-        percentage
-      });
-
-      await logger.info(process.id, `Batch processed: ${processedCount}/${process.total_files}`, {
-        files_in_batch: batch.map(f => f.name),
-        percentage
-      });
-    }
-
-    if (this.activeProcesses.has(process.id)) {
-      const finalResult = documentProcessor.aggregateResults(allResults);
-      process.results = finalResult;
-      process.status = ProcessStatus.COMPLETED;
-      process.completed_at = new Date().toISOString();
-      process.percentage = 100;
-
-      database.updateProcess(process.id, {
-        status: process.status,
-        processed_files: process.total_files,
-        percentage: 100,
-        completed_at: process.completed_at
-      });
-
-      database.saveResult({
-        process_id: process.id,
-        total_words: finalResult.totalWords,
-        total_lines: finalResult.totalLines,
-        total_characters: finalResult.totalCharacters,
-        most_frequent_words: finalResult.mostFrequentWords,
-        files_processed: finalResult.filesProcessed,
-        summary: finalResult.summary
-      });
-
-      await logger.info(process.id, 'Process completed', {
-        total_words: finalResult.totalWords,
-        total_lines: finalResult.totalLines,
-        files_processed: finalResult.filesProcessed.length
+        status: ProcessStatus.FAILED,
+        completed_at: new Date().toISOString(),
+        error_message: message
       });
 
       this.activeProcesses.delete(process.id);
@@ -261,6 +283,10 @@ class ProcessManager {
       const row = database.getProcess(processId);
       if (!row) {
         throw new Error(`Process not found: ${processId}`);
+      }
+      if (row.status === ProcessStatus.FAILED) {
+        const detail = row.error_message ? `: ${row.error_message}` : '';
+        throw new Error(`Process failed${detail}`);
       }
       if (row.status !== ProcessStatus.COMPLETED) {
         throw new Error(`Process not completed yet. Current status: ${row.status}`);
