@@ -40,6 +40,16 @@ describe('API Integration Tests', () => {
     });
   });
 
+  describe('GET /openapi.json', () => {
+    test('should return OpenAPI 3 document', async () => {
+      const response = await request(app).get('/openapi.json');
+      expect(response.status).toBe(200);
+      expect(response.body.openapi).toBe('3.0.3');
+      expect(response.body.paths).toBeDefined();
+      expect(response.body.paths['/process/start']).toBeDefined();
+    });
+  });
+
   describe('POST /process/start', () => {
     test('should create and start a new process in one call', async () => {
       const response = await request(app)
@@ -79,6 +89,27 @@ describe('API Integration Tests', () => {
         .send({ folder_path: '/invalid/path' });
       
       expect(response.status).toBe(400);
+    });
+
+    test('should accept integer batch_size as numeric string', async () => {
+      const response = await request(app)
+        .post('/process/start')
+        .send({ folder_path: testDir, batch_size: '2' });
+      
+      expect(response.status).toBe(201);
+      expect(response.body.status).toBe('RUNNING');
+    });
+
+    test('should return 400 for decimal or non-integer string batch_size', async () => {
+      const r1 = await request(app)
+        .post('/process/start')
+        .send({ folder_path: testDir, batch_size: '2.5' });
+      expect(r1.status).toBe(400);
+
+      const r2 = await request(app)
+        .post('/process/start')
+        .send({ folder_path: testDir, batch_size: 'abc' });
+      expect(r2.status).toBe(400);
     });
   });
 
@@ -197,9 +228,10 @@ describe('API Integration Tests', () => {
       
       expect(response.status).toBe(200);
       expect(response.body).toHaveProperty('process_id');
-      expect(response.body).toHaveProperty('total_words');
-      expect(response.body).toHaveProperty('most_frequent_words');
-      expect(response.body).toHaveProperty('files_processed');
+      expect(response.body).toHaveProperty('results');
+      expect(response.body.results).toHaveProperty('total_words');
+      expect(response.body.results).toHaveProperty('most_frequent_words');
+      expect(response.body.results).toHaveProperty('files_processed');
     });
 
     test('should return 404 for non-existent process', async () => {

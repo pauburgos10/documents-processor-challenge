@@ -11,6 +11,7 @@ RUN npm ci --only=production
 COPY src/ ./src/
 COPY data/ ./data/
 COPY public/ ./public/
+COPY docs/ ./docs/
 
 RUN mkdir -p logs
 

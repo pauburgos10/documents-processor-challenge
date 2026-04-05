@@ -1,0 +1,218 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Document Processing System API",
+    "description": "REST API for asynchronous document analysis. WebSocket on the same host/port for `process_update` events (see API_DOCS.md).",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local" }],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "healthy" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "summary": "OpenAPI document (this file)",
+        "responses": { "200": { "description": "OpenAPI JSON" } }
+      }
+    },
+    "/process/start": {
+      "post": {
+        "summary": "Create process and start processing",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["folder_path"],
+                "properties": {
+                  "folder_path": { "type": "string" },
+                  "batch_size": {
+                    "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "string", "pattern": "^[0-9]+$" }],
+                    "description": "Integer or numeric string (e.g. \"5\")"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Started" },
+          "400": { "description": "Bad request" }
+        }
+      }
+    },
+    "/process/start/{process_id}": {
+      "post": {
+        "summary": "Start a PENDING process",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "Running" },
+          "400": { "description": "Invalid state" },
+          "404": { "description": "Not found" }
+        }
+      }
+    },
+    "/process/stop/{process_id}": {
+      "post": {
+        "summary": "Stop process",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Stopped" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/process/pause/{process_id}": {
+      "post": {
+        "summary": "Pause running process",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Paused" }, "400": { "description": "Cannot pause" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/process/resume/{process_id}": {
+      "post": {
+        "summary": "Resume paused process",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Running" }, "400": { "description": "Cannot resume" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/process/status/{process_id}": {
+      "get": {
+        "summary": "Process status",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": { "200": { "description": "Status object" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/process/list": {
+      "get": {
+        "summary": "List all processes",
+        "responses": { "200": { "description": "{ processes, total }" } }
+      }
+    },
+    "/process/logs/{process_id}": {
+      "get": {
+        "summary": "Activity logs",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 500 }
+          }
+        ],
+        "responses": { "200": { "description": "{ process_id, logs, total }" }, "404": { "description": "Not found" } }
+      }
+    },
+    "/process/results/{process_id}": {
+      "get": {
+        "summary": "Analysis results (completed only)",
+        "parameters": [
+          {
+            "name": "process_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "uuid" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{ process_id, results } or pending message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": ["process_id", "results"],
+                      "properties": {
+                        "process_id": { "type": "string", "format": "uuid" },
+                        "results": {
+                          "type": "object",
+                          "properties": {
+                            "total_words": { "type": "integer" },
+                            "total_lines": { "type": "integer" },
+                            "total_characters": { "type": "integer" },
+                            "most_frequent_words": { "type": "array", "items": { "type": "string" } },
+                            "files_processed": { "type": "array", "items": { "type": "string" } },
+                            "summary": { "type": "string", "nullable": true }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "process_id": { "type": "string" },
+                        "results": { "type": "null" },
+                        "message": { "type": "string" }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "description": "Not completed or FAILED" },
+          "404": { "description": "Not found" }
+        }
+      }
+    }
+  }
+}

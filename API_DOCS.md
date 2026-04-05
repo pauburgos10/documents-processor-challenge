@@ -4,6 +4,8 @@
 
 Base URL: `http://localhost:3000`
 
+OpenAPI 3 JSON: **`GET /openapi.json`** (source file: `docs/openapi.json`).
+
 ---
 
 ## Real-time updates (WebSocket)
@@ -75,7 +77,7 @@ Creates a new process and **starts processing immediately** in one request.
 | Field | Type | Required | Default | Description |
 |-------|------|----------|---------|-------------|
 | folder_path | string | Yes | - | Path to folder containing text files |
-| batch_size | number | No | 5 | Number of files to process per batch |
+| batch_size | number or string | No | 5 | Files per batch; string must be digits only (e.g. `"5"`), coerced to integer |
 
 **Response (201 Created):**
 ```json
@@ -288,26 +290,38 @@ Get the analysis results of a completed process.
 |-----------|------|-------------|
 | process_id | string (UUID) | The process ID |
 
-**Response (200 OK):**
+**Response (200 OK)** — analysis metrics are nested under **`results`** (aligned with the challenge sample status object):
+
 ```json
 {
   "process_id": "550e8400-e29b-41d4-a716-446655440000",
-  "total_words": 5513,
-  "total_lines": 114,
-  "total_characters": 41418,
-  "most_frequent_words": [
-    "code",
-    "applications",
-    "data",
-    "tests",
-    "developers"
-  ],
-  "files_processed": [
-    "document_01.txt",
-    "document_02.txt",
-    ...
-  ],
-  "summary": "The Art of Software Architecture: Building Scalable Systems..."
+  "results": {
+    "total_words": 5513,
+    "total_lines": 114,
+    "total_characters": 41418,
+    "most_frequent_words": [
+      "code",
+      "applications",
+      "data",
+      "tests",
+      "developers"
+    ],
+    "files_processed": [
+      "document_01.txt",
+      "document_02.txt"
+    ],
+    "summary": "The Art of Software Architecture: Building Scalable Systems..."
+  }
+}
+```
+
+While the process is still running or results are not persisted yet, you may receive:
+
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "results": null,
+  "message": "Processing results not yet available"
 }
 ```
 

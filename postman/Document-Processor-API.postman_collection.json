@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Document Processor API",
-    "description": "REST API for the document processing challenge. Set `process_id` from the start response or list.",
+    "description": "REST API for the document processing challenge. Set `process_id` from the start response or list.\n\n`GET /process/results/:id` returns metrics under `results` (see API_DOCS). OpenAPI: `GET {{baseUrl}}/openapi.json`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,6 +15,14 @@
         "method": "GET",
         "header": [],
         "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "OpenAPI JSON",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/openapi.json"
       }
     },
     {

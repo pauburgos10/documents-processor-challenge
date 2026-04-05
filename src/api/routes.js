@@ -4,6 +4,19 @@ const { validateStartProcess, validateProcessId } = require('../middleware/valid
 
 const router = express.Router();
 
+/** Analysis fields only (matches challenge sample: metrics under `results`). */
+function toPublicResultsRow(row) {
+  if (!row) return null;
+  return {
+    total_words: row.total_words,
+    total_lines: row.total_lines,
+    total_characters: row.total_characters,
+    most_frequent_words: row.most_frequent_words,
+    files_processed: row.files_processed,
+    summary: row.summary ?? null
+  };
+}
+
 router.post('/start', validateStartProcess, async (req, res, next) => {
   try {
     const { folder_path, batch_size } = req.body;
@@ -131,14 +144,18 @@ router.get('/logs/:process_id', validateProcessId, async (req, res, next) => {
 router.get('/results/:process_id', validateProcessId, async (req, res, next) => {
   try {
     const { process_id } = req.params;
-    const results = await processManager.getProcessResults(process_id);
-    if (results) {
+    const row = await processManager.getProcessResults(process_id);
+    if (row) {
       res.json({
         process_id,
-        ...results
+        results: toPublicResultsRow(row)
       });
     } else {
-      res.json({ process_id, message: 'Processing results not yet available' });
+      res.json({
+        process_id,
+        results: null,
+        message: 'Processing results not yet available'
+      });
     }
   } catch (error) {
     if (error.message.includes('not found')) {

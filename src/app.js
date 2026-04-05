@@ -3,6 +3,7 @@ const cors = require('cors');
 const path = require('path');
 const routes = require('./api/routes');
 const errorHandler = require('./middleware/errorHandler');
+const openapiSpec = require('../docs/openapi.json');
 
 const app = express();
 
@@ -12,6 +13,10 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
+});
+
+app.get('/openapi.json', (req, res) => {
+  res.json(openapiSpec);
 });
 
 app.use('/process', routes);

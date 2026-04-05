@@ -271,13 +271,17 @@ function renderActionButtons(process) {
 async function loadProcessResults(processId) {
   try {
     const response = await fetch(`${API_BASE}/process/results/${processId}`);
-    const results = await response.json();
+    const payload = await response.json();
     
     if (!response.ok) {
-      throw new Error(results.error?.message || 'Failed to load results');
+      throw new Error(payload.error?.message || 'Failed to load results');
     }
     
-    renderProcessResults(results);
+    const stats = payload.results;
+    if (!stats) {
+      return;
+    }
+    renderProcessResults(stats);
   } catch (error) {
     console.error('Failed to load results:', error);
   }

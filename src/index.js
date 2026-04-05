@@ -27,6 +27,7 @@ server.listen(PORT, () => {
 ║  GET  /process/logs/:id      - Activity logs (SQLite)    ║
 ║  GET  /process/results/:id  - Get analysis results      ║
 ║  GET  /health               - Health check              ║
+║  GET  /openapi.json         - OpenAPI 3 specification    ║
 ╚═══════════════════════════════════════════════════════════╝
   `);
 });

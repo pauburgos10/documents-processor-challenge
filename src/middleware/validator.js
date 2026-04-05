@@ -21,15 +21,34 @@ function validateStartProcess(req, res, next) {
     });
   }
 
-  if (batch_size !== undefined) {
-    if (typeof batch_size !== 'number' || batch_size < 1) {
+  if (batch_size !== undefined && batch_size !== null) {
+    let n = batch_size;
+    if (typeof n === 'string') {
+      const t = n.trim();
+      if (t === '' || !/^\d+$/.test(t)) {
+        return res.status(400).json({
+          error: {
+            message: 'batch_size must be a positive integer',
+            field: 'batch_size'
+          }
+        });
+      }
+      n = Number.parseInt(t, 10);
+    }
+    if (
+      typeof n !== 'number' ||
+      !Number.isFinite(n) ||
+      !Number.isInteger(n) ||
+      n < 1
+    ) {
       return res.status(400).json({
         error: {
-          message: 'batch_size must be a positive number',
+          message: 'batch_size must be a positive integer',
           field: 'batch_size'
         }
       });
     }
+    req.body.batch_size = n;
   }
 
   next();
