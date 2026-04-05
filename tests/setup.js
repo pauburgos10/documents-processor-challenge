@@ -1,22 +1,16 @@
 const path = require('path');
 const fs = require('fs');
 
-const testDataDir = path.join(__dirname, '..', 'data', 'test');
-const testDbPath = path.join(__dirname, '..', 'data', 'test_processes.db');
-
-beforeAll(() => {
-  if (!fs.existsSync(testDataDir)) {
-    fs.mkdirSync(testDataDir, { recursive: true });
-  }
-});
+// Set before any test file imports `src/` (each Jest worker gets its own DB directory).
+const jestDataRoot = path.join(__dirname, '..', 'data', 'jest', `worker-${process.pid}`);
+fs.mkdirSync(jestDataRoot, { recursive: true });
+process.env.DB_PATH = path.join(jestDataRoot, 'processes.db');
+process.env.LOG_PATH = path.join(jestDataRoot, 'app.test.log');
 
 afterAll(() => {
-  if (fs.existsSync(testDbPath)) {
-    fs.unlinkSync(testDbPath);
-  }
-  if (fs.existsSync(testDataDir)) {
-    const files = fs.readdirSync(testDataDir);
-    files.forEach(file => fs.unlinkSync(path.join(testDataDir, file)));
-    fs.rmdirSync(testDataDir);
+  try {
+    fs.rmSync(jestDataRoot, { recursive: true, force: true });
+  } catch {
+    // ignore
   }
 });

@@ -4,7 +4,7 @@ const documentProcessor = require('../src/services/documentProcessor');
 const fileService = require('../src/services/fileService');
 
 describe('DocumentProcessor', () => {
-  const testDir = path.join(__dirname, '..', 'data', 'test');
+  const testDir = path.join(__dirname, 'tmp', 'document-processor');
 
   beforeEach(async () => {
     await fs.mkdir(testDir, { recursive: true });

@@ -3,7 +3,7 @@ const path = require('path');
 const fileService = require('../src/services/fileService');
 
 describe('FileService', () => {
-  const testDir = path.join(__dirname, '..', 'data', 'test');
+  const testDir = path.join(__dirname, 'tmp', 'file-service');
 
   beforeEach(async () => {
     await fs.mkdir(testDir, { recursive: true });
@@ -71,11 +71,14 @@ describe('FileService', () => {
     });
 
     test('should include file size in result', async () => {
-      await fs.writeFile(path.join(testDir, 'test.txt'), 'hello world');
-      
+      const content = 'hello world';
+      await fs.writeFile(path.join(testDir, 'size_check.txt'), content);
+
       const files = await fileService.scanFolder(testDir);
-      
-      expect(files[0].size).toBe(11);
+      const entry = files.find((f) => f.name === 'size_check.txt');
+
+      expect(entry).toBeDefined();
+      expect(entry.size).toBe(Buffer.byteLength(content, 'utf8'));
     });
 
     test('should throw error for invalid folder', async () => {
