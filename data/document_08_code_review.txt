@@ -1,0 +1,23 @@
+The Art of Code Review
+
+Code review is a critical practice in modern software development that involves having other developers examine code changes before they are merged. When done well, code review improves code quality, shares knowledge across teams, and catches bugs before they reach production. Understanding effective code review practices helps developers contribute to healthier codebases and more productive teams.
+
+The primary goal of code review is improving code quality. Reviewers look for bugs, logic errors, and edge cases that the author might have missed. They verify that code follows project conventions and is readable. They ensure that appropriate tests cover new functionality. This external perspective often catches issues that even careful authors overlook.
+
+Beyond catching bugs, code review facilitates knowledge sharing across the team. When developers review each other's code, they learn about different parts of the system and different approaches to solving problems. This shared understanding makes the codebase more maintainable because no single person becomes a bottleneck. New team members benefit especially from reviewing and discussing code with experienced developers.
+
+Effective code review requires the right mindset from both authors and reviewers. Authors should submit focused, well-described changes that are easy to understand. They should be open to feedback and not take criticism personally. Reviewers should be constructive, respectful, and helpful. The goal is improving the code, not demonstrating superiority. A positive review culture encourages participation and learning.
+
+The size of code changes affects review quality. Large, complex pull requests are difficult to review thoroughly and are more likely to contain unnoticed issues. Smaller, incremental changes are easier to understand and review. Teams often set guidelines for maximum pull request sizes and encourage breaking large changes into smaller pieces.
+
+Constructive feedback distinguishes good reviews from bad ones. Reviewers should explain why they suggest changes and provide alternatives when possible. Questions are often better than demands when the reviewer is uncertain. Comments should reference principles and patterns rather than personal preferences. Tone matters significantly in how feedback is received and acted upon.
+
+Automated tools complement human code review. Static analysis tools catch common issues automatically, freeing reviewers to focus on logic and design. Linters enforce coding standards consistently. Test coverage tools highlight areas that need more testing. CI systems run tests and checks automatically. Automation handles routine checks so humans can focus on higher-level concerns.
+
+Review turnaround time affects development velocity. Reviews that take too long create bottlenecks and context switches. Teams should establish expectations for review responsiveness. Authors can help by keeping changes focused and providing all necessary context. Reviewers should prioritize code review alongside other responsibilities. Balanced attention from both parties keeps the development flow moving.
+
+Different types of issues warrant different priority levels. Critical bugs and security vulnerabilities should be addressed before merging. Design flaws and architectural concerns deserve careful discussion. Style preferences and minor improvements can be noted but should not block merging. Clear communication about issue severity helps authors prioritize feedback appropriately.
+
+Post-merge review is sometimes appropriate for minor improvements. Not every change needs the same level of scrutiny. Trivial fixes, documentation updates, and small improvements might be approved quickly. Exploratory review of recently merged code can catch issues that were missed. Teams should calibrate review effort to the risk and impact of changes.
+
+Documentation of review decisions helps future maintainers. When significant decisions are made during review, they should be captured in code comments or design documents. This context helps others understand why the code is written a certain way. Patterns that emerge from multiple reviews can inform new coding guidelines for the team.

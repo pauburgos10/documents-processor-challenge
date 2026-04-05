@@ -1,0 +1,23 @@
+RESTful API Design Guidelines
+
+REST APIs have become the standard for web service communication, enabling different systems and applications to exchange data over HTTP. Well-designed REST APIs are intuitive, consistent, and easy to use. Understanding REST principles and best practices helps developers create APIs that are maintainable and valuable to their consumers.
+
+REST, or Representational State Transfer, is an architectural style that uses standard HTTP methods to perform operations on resources. Resources are the key abstractions in REST, representing anything that can be addressed via a URL. Each resource has a unique identifier, and clients interact with resources using standard HTTP methods like GET, POST, PUT, and DELETE.
+
+URL structure should be intuitive and hierarchical. Resources are typically nouns, not verbs, and are organized in logical hierarchies. For example, /users/123/orders represents all orders for user 123. Query parameters filter collections or paginate results. Consistent URL patterns make APIs predictable and easy to understand.
+
+HTTP methods have well-defined semantics that should be respected. GET retrieves resources without modifying them and should be safe and idempotent. POST creates new resources and is not idempotent. PUT updates resources completely and is idempotent. PATCH updates resources partially. DELETE removes resources and is idempotent. Proper use of HTTP methods makes API behavior intuitive.
+
+Status codes communicate the outcome of API requests. 2xx codes indicate success, with 200 for general success, 201 for resource creation, and 204 for successful deletion with no content. 4xx codes indicate client errors, such as 400 for bad requests, 401 for authentication failures, and 404 for missing resources. 5xx codes indicate server errors. Using appropriate status codes helps clients handle responses correctly.
+
+Error responses should be consistent and informative. Include error codes that clients can programmatically handle, human-readable messages for debugging, and links to documentation when appropriate. A consistent error format across the API makes it easier for clients to handle errors uniformly.
+
+Versioning strategies manage API evolution without breaking existing clients. URL versioning (/v1/users) is simple and explicit. Header versioning (Accept: application/vnd.api+json; version=1) keeps URLs clean. Query parameter versioning (/users?version=1) is another option. The best strategy depends on API complexity and client requirements. Once published, APIs should maintain backward compatibility within versions.
+
+Pagination is essential for endpoints that return collections. Limit and offset parameters provide simple pagination. Cursor-based pagination performs better on large or frequently updated datasets. Response metadata should include total counts and links to adjacent pages. Pagination prevents clients from overwhelming servers and reduces response sizes.
+
+Authentication and authorization protect API resources. API keys are simple but limited. OAuth 2.0 provides flexible authorization flows suitable for various scenarios. JWT tokens enable stateless authentication. Whatever approach is chosen, authentication should be consistent across the API and clearly documented.
+
+Rate limiting controls how frequently clients can make requests. Implementing rate limits with clear headers (X-RateLimit-Limit, X-RateLimit-Remaining) helps clients manage their usage. Consider different limits for different tiers of users. When limits are exceeded, return appropriate status codes (429) with retry-after information.
+
+Documentation is crucial for API adoption. Good documentation includes getting started guides, endpoint reference documentation, code examples in multiple languages, and changelog information. Interactive documentation tools like Swagger UI or Postman Collections enable developers to explore APIs easily. Well-documented APIs are far more valuable than poorly documented ones with excellent functionality.

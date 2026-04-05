@@ -1,0 +1,23 @@
+Security Best Practices for Web Applications
+
+Web application security is a critical concern as applications handle increasingly sensitive data and face ever-evolving threats. Security vulnerabilities can lead to data breaches, financial losses, and reputational damage. Understanding common vulnerabilities and their mitigations enables developers to build more secure applications and protect their users.
+
+Cross-Site Scripting (XSS) vulnerabilities occur when applications include untrusted data in web pages without proper sanitization. Attackers can inject malicious scripts that steal session tokens, manipulate page content, or redirect users to malicious sites. Output encoding, content security policy, and HTTP-only cookies are essential defenses. Input validation provides defense in depth even though it cannot be the primary defense.
+
+SQL injection attacks exploit improper handling of user input in database queries. Attackers can manipulate queries to access, modify, or delete data they should not reach. Parameterized queries and prepared statements prevent injection by separating code from data. Object-Relational Mappers typically use parameterized queries automatically. Regular testing for SQL injection vulnerabilities should be part of development.
+
+Cross-Site Request Forgery (CSRF) tricks authenticated users into performing unintended actions. When users are logged into an application, attackers can trick their browsers into making unwanted requests. CSRF tokens, SameSite cookies, and checking origin headers prevent these attacks. Applications that modify state should implement CSRF protection.
+
+Authentication mechanisms must be implemented carefully to prevent unauthorized access. Password storage requires hashing with salts and appropriate algorithms like bcrypt or Argon2. Password policies should encourage strong passwords without being unnecessarily restrictive. Multi-factor authentication provides additional security for sensitive operations. Session management must invalidate sessions properly and protect session identifiers.
+
+Authorization controls what authenticated users can do within the application. Role-based access control assigns permissions to roles which are then assigned to users. Principle of least privilege grants users only the permissions they need. Authorization checks must be performed on every request, not just at the UI level. Missing authorization checks are a common vulnerability.
+
+Secure communication through HTTPS is essential for protecting data in transit. Modern browsers warn users about non-HTTPS sites. TLS certificates should be properly configured with strong cipher suites. Certificate management must ensure certificates stay current. Mixed content, where pages served over HTTPS include HTTP resources, undermines security.
+
+Input validation prevents many attack types by rejecting obviously malicious input early. Validation should occur on both client and server sides. Server-side validation is essential because client-side validation can be bypassed. Allowlists that specify acceptable input are safer than blocklists that try to enumerate bad input. Validation should be consistent and comprehensive.
+
+Security headers configure browsers to provide additional protection. Content Security Policy restricts which resources can be loaded. X-Frame-Options prevents clickjacking attacks. X-Content-Type-Options prevents MIME type sniffing. Strict-Transport-Security enforces HTTPS connections. These headers provide defense in depth against various attacks.
+
+Dependency management is crucial as modern applications rely heavily on third-party code. Outdated dependencies often contain known vulnerabilities. Regular scanning for vulnerable dependencies helps identify problems. Lock files ensure consistent dependency versions. Evaluating dependencies before adoption considers their security posture.
+
+Security testing should be integrated throughout the development process. Static analysis tools examine code for vulnerabilities. Dynamic analysis tests running applications. Penetration testing simulates real attacks. Bug bounty programs leverage the broader security community. Security is an ongoing concern that requires continuous attention and improvement.
