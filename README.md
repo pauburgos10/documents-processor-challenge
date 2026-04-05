@@ -10,7 +10,7 @@ A REST API-based document processing system that allows loading, processing, and
 - **State Management** - Full state machine with 6 states
 - **Text Analysis** - Word count, lines, characters, frequent words, summary
 - **Persistence** - SQLite database for state and results
-- **Structured Logging** - Activity logs with timestamps
+- **Activity logs** - Console, log file (`LOG_PATH`), and SQLite `logs` table (`process_id`, `level`, `message`, `metadata`)
 
 ## Architecture
 
@@ -65,13 +65,14 @@ Server runs on `http://localhost:3000`
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/process/start` | Create new process |
-| POST | `/process/start/:id` | Start existing process |
+| POST | `/process/start` | Create process and start processing |
+| POST | `/process/start/:id` | Start a **PENDING** process only |
 | POST | `/process/stop/:id` | Stop a process |
 | POST | `/process/pause/:id` | Pause a process |
 | POST | `/process/resume/:id` | Resume a process |
 | GET | `/process/status/:id` | Get process status |
 | GET | `/process/list` | List all processes |
+| GET | `/process/logs/:id` | Activity logs (optional `?limit=`) |
 | GET | `/process/results/:id` | Get analysis results |
 | GET | `/health` | Health check |
 

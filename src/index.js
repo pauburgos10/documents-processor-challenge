@@ -37,13 +37,14 @@ app.listen(PORT, () => {
 ║  Server running on http://localhost:${PORT}                   ║
 ║                                                           ║
 ║  Endpoints:                                               ║
-║  POST /process/start         - Create & start process     ║
-║  POST /process/start/:id     - Start existing process    ║
+║  POST /process/start         - Create and start process   ║
+║  POST /process/start/:id     - Start PENDING process only ║
 ║  POST /process/stop/:id      - Stop a process            ║
 ║  POST /process/pause/:id    - Pause a process           ║
 ║  POST /process/resume/:id    - Resume a process          ║
 ║  GET  /process/status/:id   - Get process status        ║
 ║  GET  /process/list         - List all processes        ║
+║  GET  /process/logs/:id      - Activity logs (SQLite)    ║
 ║  GET  /process/results/:id  - Get analysis results      ║
 ║  GET  /health               - Health check              ║
 ╚═══════════════════════════════════════════════════════════╝

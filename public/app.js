@@ -69,12 +69,10 @@ async function handleCreateProcess(e) {
     const data = await response.json();
     
     if (!response.ok) {
-      throw new Error(data.error?.message || 'Failed to create process');
+      throw new Error(data.error?.message || 'Failed to start process');
     }
     
-    showNotification('Process created successfully!', 'success');
-    
-    await startProcess(data.process_id);
+    showNotification('Process started.', 'success');
     loadProcesses();
   } catch (error) {
     showNotification(error.message, 'error');

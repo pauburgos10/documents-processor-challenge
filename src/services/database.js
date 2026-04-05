@@ -142,8 +142,20 @@ class DatabaseService {
     );
   }
 
-  getLogs(process_id) {
-    const stmt = this.db.prepare('SELECT * FROM logs WHERE process_id = ? ORDER BY created_at DESC');
+  getLogs(process_id, limit = null) {
+    const cap =
+      limit != null && Number.isFinite(Number(limit)) && Number(limit) > 0
+        ? Math.min(Math.floor(Number(limit)), 500)
+        : null;
+    if (cap != null) {
+      const stmt = this.db.prepare(
+        'SELECT * FROM logs WHERE process_id = ? ORDER BY created_at DESC LIMIT ?'
+      );
+      return stmt.all(process_id, cap);
+    }
+    const stmt = this.db.prepare(
+      'SELECT * FROM logs WHERE process_id = ? ORDER BY created_at DESC'
+    );
     return stmt.all(process_id);
   }
 

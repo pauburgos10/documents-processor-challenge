@@ -24,11 +24,11 @@ Check if the server is running.
 
 ---
 
-### Create Process
+### Start process (create + run)
 
 **POST** `/process/start`
 
-Create a new document processing process.
+Creates a new process and **starts processing immediately** in one request.
 
 **Request Body:**
 ```json
@@ -47,15 +47,15 @@ Create a new document processing process.
 ```json
 {
   "process_id": "550e8400-e29b-41d4-a716-446655440000",
-  "status": "PENDING",
+  "status": "RUNNING",
   "progress": {
     "total_files": 10,
     "processed_files": 0,
     "percentage": 0
   },
-  "started_at": null,
+  "started_at": "2024-01-15T10:30:00.000Z",
   "completed_at": null,
-  "estimated_completion": null,
+  "estimated_completion": "2024-01-15T10:35:00.000Z",
   "results": null
 }
 ```
@@ -65,11 +65,11 @@ Create a new document processing process.
 
 ---
 
-### Start Process
+### Start a pending process
 
 **POST** `/process/start/:process_id`
 
-Start a created process.
+Starts a process that is still in **PENDING** (for example created programmatically). Not needed after `POST /process/start`, which already runs the job.
 
 **Parameters:**
 | Parameter | Type | Description |
@@ -281,6 +281,58 @@ Get the analysis results of a completed process.
 
 ---
 
+### Get process activity logs
+
+**GET** `/process/logs/:process_id`
+
+Returns persisted activity log entries for the process (newest first), from the SQLite `logs` table.
+
+**Parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| process_id | string (UUID) | The process ID |
+
+**Query parameters:**
+
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| limit | number | Optional. Max rows to return (1–500). Omit to return all entries for the process. |
+
+**Response (200 OK):**
+```json
+{
+  "process_id": "550e8400-e29b-41d4-a716-446655440000",
+  "total": 3,
+  "logs": [
+    {
+      "id": 12,
+      "level": "INFO",
+      "message": "Process completed",
+      "metadata": {
+        "total_words": 5513,
+        "total_lines": 114,
+        "files_processed": 10
+      },
+      "created_at": "2024-01-15 10:32:01"
+    },
+    {
+      "id": 11,
+      "level": "INFO",
+      "message": "Batch processed: 10/10",
+      "metadata": { "percentage": 100 },
+      "created_at": "2024-01-15 10:32:00"
+    }
+  ]
+}
+```
+
+**Error Responses:**
+- `404 Not Found` - Process not found
+- `400 Bad Request` - Invalid `process_id` format (UUID validation middleware)
+
+---
+
 ## Process States
 
 | State | Description |
@@ -319,6 +371,9 @@ curl -X POST http://localhost:3000/process/start \
 
 # Check status
 curl http://localhost:3000/process/status/{process_id}
+
+# Activity logs (newest first; optional ?limit=50)
+curl http://localhost:3000/process/logs/{process_id}
 
 # Get results
 curl http://localhost:3000/process/results/{process_id}

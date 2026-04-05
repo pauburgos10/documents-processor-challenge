@@ -34,6 +34,14 @@ class ProcessManager {
     return process;
   }
 
+  /**
+   * Create a process and begin processing in one step (primary API flow).
+   */
+  async createAndStartProcess(folder_path, batch_size = 5) {
+    const process = await this.createProcess(folder_path, batch_size);
+    return this.startProcess(process.id);
+  }
+
   async startProcess(processId) {
     const row = database.getProcess(processId);
     if (!row) {
@@ -260,6 +268,30 @@ class ProcessManager {
       return null;
     }
     return result;
+  }
+
+  getProcessLogs(processId, limit = null) {
+    const row = database.getProcess(processId);
+    if (!row) {
+      throw new Error(`Process not found: ${processId}`);
+    }
+    const rows = database.getLogs(processId, limit);
+    return rows.map((r) => ({
+      id: r.id,
+      level: r.level,
+      message: r.message,
+      metadata: safeParseMetadata(r.metadata),
+      created_at: r.created_at
+    }));
+  }
+}
+
+function safeParseMetadata(raw) {
+  if (raw == null || raw === '') return {};
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
   }
 }
 

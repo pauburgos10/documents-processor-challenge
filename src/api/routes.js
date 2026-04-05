@@ -7,7 +7,7 @@ const router = express.Router();
 router.post('/start', validateStartProcess, async (req, res, next) => {
   try {
     const { folder_path, batch_size } = req.body;
-    const process = await processManager.createProcess(folder_path, batch_size);
+    const process = await processManager.createAndStartProcess(folder_path, batch_size);
     res.status(201).json(process.toJSON());
   } catch (error) {
     if (error.message.includes('not a directory') || error.message.includes('No supported files')) {
@@ -99,6 +99,31 @@ router.get('/list', async (req, res, next) => {
       total: processes.length
     });
   } catch (error) {
+    next(error);
+  }
+});
+
+router.get('/logs/:process_id', validateProcessId, async (req, res, next) => {
+  try {
+    const { process_id } = req.params;
+    const rawLimit = req.query.limit;
+    const limit =
+      rawLimit !== undefined && rawLimit !== ''
+        ? parseInt(String(rawLimit), 10)
+        : null;
+    const logs = processManager.getProcessLogs(
+      process_id,
+      Number.isNaN(limit) ? null : limit
+    );
+    res.json({
+      process_id,
+      logs,
+      total: logs.length
+    });
+  } catch (error) {
+    if (error.message.includes('not found')) {
+      return res.status(404).json({ error: { message: error.message } });
+    }
     next(error);
   }
 });

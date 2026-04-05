@@ -12,7 +12,7 @@ A REST API-based document processing system that allows loading, processing, and
 │                    (Express Routes)                          │
 │  POST /process/start  |  POST /process/stop/:id             │
 │  GET  /process/status/:id  |  GET /process/list             │
-│  GET  /process/results/:id                              │
+│  GET  /process/logs/:id    |  GET  /process/results/:id      │
 └─────────────────────────────────────────────────────────────┘
                               │
 ┌─────────────────────────────────────────────────────────────┐

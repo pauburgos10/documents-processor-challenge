@@ -2,9 +2,10 @@ const request = require('supertest');
 const path = require('path');
 const fs = require('fs').promises;
 const app = require('../src/index');
+const processManager = require('../src/services/processManager');
 
 describe('API Integration Tests', () => {
-  const testDir = path.join(__dirname, '..', 'data', 'test');
+  const testDir = path.join(__dirname, 'tmp', 'api-integration');
   let createdProcessId;
 
   beforeAll(async () => {
@@ -23,13 +24,9 @@ describe('API Integration Tests', () => {
       for (const file of files) {
         await fs.unlink(path.join(testDir, file));
       }
+      await fs.rmdir(testDir);
     } catch {
-    }
-    const Database = require('better-sqlite3');
-    const dbPath = path.join(__dirname, '..', 'data', 'test_processes.db');
-    try {
-      await fs.unlink(dbPath);
-    } catch {
+      // ignore
     }
   });
 
@@ -44,14 +41,16 @@ describe('API Integration Tests', () => {
   });
 
   describe('POST /process/start', () => {
-    test('should create a new process', async () => {
+    test('should create and start a new process in one call', async () => {
       const response = await request(app)
         .post('/process/start')
         .send({ folder_path: testDir, batch_size: 2 });
       
       expect(response.status).toBe(201);
       expect(response.body).toHaveProperty('process_id');
-      expect(response.body.status).toBe('PENDING');
+      expect(response.body.status).toBe('RUNNING');
+      expect(response.body).toHaveProperty('started_at');
+      expect(response.body.started_at).not.toBeNull();
       expect(response.body.progress.total_files).toBe(3);
       
       createdProcessId = response.body.process_id;
@@ -84,9 +83,18 @@ describe('API Integration Tests', () => {
   });
 
   describe('POST /process/start/:process_id', () => {
-    test('should start an existing process', async () => {
+    test('should return 400 when process is already RUNNING', async () => {
       const response = await request(app)
         .post(`/process/start/${createdProcessId}`);
+      
+      expect(response.status).toBe(400);
+      expect(response.body.error.message).toMatch(/Cannot start/i);
+    });
+
+    test('should start an existing PENDING process', async () => {
+      const pending = await processManager.createProcess(testDir, 2);
+      const response = await request(app)
+        .post(`/process/start/${pending.id}`);
       
       expect(response.status).toBe(200);
       expect(response.body.status).toBe('RUNNING');
@@ -143,6 +151,43 @@ describe('API Integration Tests', () => {
     });
   });
 
+  describe('GET /process/logs/:process_id', () => {
+    test('should return activity logs for a process', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      const response = await request(app).get(`/process/logs/${createdProcessId}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.process_id).toBe(createdProcessId);
+      expect(response.body).toHaveProperty('logs');
+      expect(Array.isArray(response.body.logs)).toBe(true);
+      expect(response.body.total).toBe(response.body.logs.length);
+      expect(response.body.logs.length).toBeGreaterThan(0);
+      const newest = response.body.logs[0];
+      expect(newest).toHaveProperty('level');
+      expect(newest).toHaveProperty('message');
+      expect(newest).toHaveProperty('metadata');
+      expect(newest).toHaveProperty('created_at');
+    });
+
+    test('should respect limit query parameter', async () => {
+      const response = await request(app).get(
+        `/process/logs/${createdProcessId}?limit=2`
+      );
+
+      expect(response.status).toBe(200);
+      expect(response.body.logs.length).toBeLessThanOrEqual(2);
+      expect(response.body.total).toBe(response.body.logs.length);
+    });
+
+    test('should return 404 for non-existent process', async () => {
+      const fakeId = '00000000-0000-0000-0000-000000000000';
+      const response = await request(app).get(`/process/logs/${fakeId}`);
+
+      expect(response.status).toBe(404);
+    });
+  });
+
   describe('GET /process/results/:process_id', () => {
     test('should return results for completed process', async () => {
       await new Promise(resolve => setTimeout(resolve, 3000));
@@ -174,8 +219,6 @@ describe('API Integration Tests', () => {
         .post('/process/start')
         .send({ folder_path: testDir, batch_size: 2 });
       stopTestProcessId = response.body.process_id;
-      
-      await request(app).post(`/process/start/${stopTestProcessId}`);
       await new Promise(resolve => setTimeout(resolve, 500));
     });
 
