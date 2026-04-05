@@ -6,6 +6,7 @@ A REST API-based document processing system that allows loading, processing, and
 
 - **Async Document Processing** - Real asynchronous processing with batch support
 - **Process Control API** - Start, stop, pause, resume processes
+- **Web UI Dashboard** - Visual monitoring with real-time updates
 - **State Management** - Full state machine with 6 states
 - **Text Analysis** - Word count, lines, characters, frequent words, summary
 - **Persistence** - SQLite database for state and results
@@ -161,13 +162,65 @@ npm run test:watch
 ```
 documents-processor-challenge/
 ├── src/                    # Source code
+├── public/                 # Web UI assets (HTML, CSS, JS)
 ├── data/                   # Test data & database
 ├── logs/                   # Application logs
 ├── tests/                  # Test files
-├── ARCHITECTURE.md         # Architecture documentation
-├── API_DOCS.md            # API documentation
+├── docker-compose.yml       # Docker Compose configuration
+├── Dockerfile               # Docker image definition
+├── ARCHITECTURE.md          # Architecture documentation
+├── API_DOCS.md             # API documentation
 ├── package.json
 └── README.md
+```
+
+## Web UI
+
+A web-based dashboard is available at `http://localhost:3000` for visual monitoring:
+
+- Create and start new processing jobs
+- Monitor process status in real-time
+- View detailed results and statistics
+- Start, pause, resume, and stop processes
+- Auto-refresh every 2 seconds
+
+## Docker
+
+### Using Docker Compose (Recommended)
+
+```bash
+# Build and start the container
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop the container
+docker-compose down
+```
+
+### Using Docker Directly
+
+```bash
+# Build the image
+docker build -t document-processor .
+
+# Run the container
+docker run -p 3000:3000 \
+  -v $(pwd)/data:/app/data \
+  -v $(pwd)/logs:/app/logs \
+  document-processor
+```
+
+### Accessing the API
+
+The API will be available at `http://localhost:3000`
+
+```bash
+# Create and start a process
+curl -X POST http://localhost:3000/process/start \
+  -H "Content-Type: application/json" \
+  -d '{"folder_path": "./data", "batch_size": 5}'
 ```
 
 ## License
